@@ -1,3 +1,3 @@
-# Inspiration board
+# Mosaic
 
 A web of things I find inspiring.
