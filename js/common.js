@@ -1,4 +1,4 @@
-export async function load() { const r = await fetch('data/data.json'); return r.json(); }
+export async function load() { const r = await fetch('data/data.json?v=' + Date.now(), { cache: 'no-store' }); return r.json(); }
 export function nav(active) {
   const links = [['index.html', 'Board', 'board'], ['list.html', 'List', 'list'], ['how.html', 'How it works', 'how']];
   return `<nav>${links.map(([h, t, k]) => `<a href="${h}"${k === active ? ' class="on"' : ''}>${t}</a>`).join('')}</nav>`;
