@@ -24,3 +24,6 @@ body.cons{overflow:hidden;height:100vh;background:#fbfaf7}
 .cons nav a{white-space:nowrap}.cons .top .sub{max-width:230px;line-height:16px}
 @media(max-width:700px){.cons .row1{gap:12px}.cons .top nav{gap:10px}.cons .panel.open{display:block}}
 @media(max-width:700px){.cons .panel{display:none}.cons .panel.open{display:flex;max-height:42vh;overflow:auto}}
+.cons .tgl{white-space:nowrap;flex:none}
+#dlg{overflow-x:hidden}#dlg *{overflow-wrap:anywhere;min-width:0;max-width:100%}#dlg img{height:auto}
+#dlg .sl span{overflow-wrap:normal}
