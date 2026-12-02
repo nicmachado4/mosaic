@@ -1,10 +1,12 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mosaic · Constellation</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mosaic</title>
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/constellation.css"></head>
 <body class="cons">
-<header class="top"><div><h1>Mosaic</h1><p class="sub" id="count"></p></div><div id="nav"></div>
-<input class="search" id="q" type="search" placeholder="Search ideas, tools, tags" aria-label="Search"></header>
+<header class="top" id="top"><div class="row1"><div><h1>Mosaic</h1><p class="sub" id="count"></p></div><div id="nav"></div><button class="btn tgl" id="tgl" aria-expanded="false">Filters</button></div>
+<div class="row2"><input class="search" id="q" type="search" placeholder="Search ideas, tools, tags" aria-label="Search"><button class="btn add" id="add">Quick add</button></div>
+<div class="panel" id="panel"><div class="pills" id="kinds" role="group" aria-label="Filter by kind"></div><div class="pills" id="pills" role="group" aria-label="Focus a theme"></div>
+<div class="pills" id="modes" role="group" aria-label="Map by"><span class="by" style="align-self:center">Map by</span><button class="pill on" data-m="meaning">Meaning</button><button class="pill" data-m="sliders">Sliders</button></div></div></header>
 <canvas id="sky" aria-label="Constellation of saved ideas"></canvas>
-<div class="hint" id="hint">Scroll to zoom, drag to move. Zoom into a star to see it.</div>
+<div class="hint" id="hint">Pinch to zoom, drag to move. Zoom into a star to see it.</div>
 <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zfit" aria-label="Fit all">&#9737;</button></div>
 <div class="tip" id="tip"></div><dialog id="dlg"></dialog>
 <script type="module" src="js/constellation.js"></script></body></html>
