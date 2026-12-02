@@ -1,15 +1,29 @@
 import { load, nav, esc } from './common.js';
 const d = await load(); const { items, edges, thr, clusters } = d;
-const NAVY = '#14213d', W0 = 2000, H0 = 1250, R = 46, DOT = 4.5;
-const cv = document.getElementById('sky'), cx = cv.getContext('2d'), tip = document.getElementById('tip'), dlg = document.getElementById('dlg');
+const NAVY = '#14213d', W0 = 2000, H0 = 1250, R = 38, DOT = 4.5;
+const DBG = location.search.includes('dbg'); const cv = document.getElementById('sky'), cx = cv.getContext('2d'), tip = document.getElementById('tip'), dlg = document.getElementById('dlg');
 document.getElementById('nav').innerHTML = nav('board').replace('index.html', 'index.html');
 document.getElementById('count').textContent = `${items.length} stars`;
-// world positions from the meaning map, spread so circles never touch
-const P = items.map((i) => ({ x: 120 + i.map[0] * (W0 - 240), y: 120 + i.map[1] * (H0 - 240) }));
-for (let it = 0; it < 120; it++) for (let a = 0; a < P.length; a++) for (let b = a + 1; b < P.length; b++) {
-  const dx = P[b].x - P[a].x, dy = P[b].y - P[a].y, dd = Math.hypot(dx, dy) || .01, m = 130;
-  if (dd < m) { const f = (m - dd) / dd * .25; P[a].x -= dx * f; P[a].y -= dy * f; P[b].x += dx * f; P[b].y += dy * f; }
+// world positions: seeded force layout. Link strength is stretched, each theme pulls its members together.
+function layout() {
+  const n = items.length, cl = items.map((i) => i.cluster), names = Object.keys(clusters); let sd = 12345;
+  const rnd = () => { sd = (sd + 0x6D2B79F5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const ctr = {}; names.forEach((c, i) => { const a = i / names.length * 6.2832; ctr[c] = [.5 + .3 * Math.cos(a), .5 + .3 * Math.sin(a)]; });
+  const Q = items.map((_, i) => [ctr[cl[i]][0] + (rnd() - .5) * .2, ctr[cl[i]][1] + (rnd() - .5) * .2]);
+  const ed = edges.map(([a, b, w]) => [a, b, Math.pow(Math.max(0, (w - .6) / .26), 2)]);
+  for (let it = 0; it < 600; it++) {
+    const t = 1 - it / 600, F = Q.map(() => [0, 0]), cap = .05 * t + .002, c = {};
+    names.forEach((k) => { const m = Q.filter((_, i) => cl[i] === k); c[k] = m.length ? [m.reduce((x, p) => x + p[0], 0) / m.length, m.reduce((x, p) => x + p[1], 0) / m.length] : [.5, .5]; });
+    for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const dx = Q[a][0] - Q[b][0], dy = Q[a][1] - Q[b][1], dd = Math.hypot(dx, dy) + 1e-3, f = .002 / (dd * dd); F[a][0] += dx / dd * f; F[a][1] += dy / dd * f; F[b][0] -= dx / dd * f; F[b][1] -= dy / dd * f; }
+    ed.forEach(([a, b, s]) => { const dx = Q[b][0] - Q[a][0], dy = Q[b][1] - Q[a][1]; F[a][0] += dx * s; F[a][1] += dy * s; F[b][0] -= dx * s; F[b][1] -= dy * s; });
+    Q.forEach((p, i) => { F[i][0] += 1.6 * (c[cl[i]][0] - p[0]); F[i][1] += 1.6 * (c[cl[i]][1] - p[1]); const m = Math.hypot(F[i][0], F[i][1]); if (m > cap) { F[i][0] *= cap / m; F[i][1] *= cap / m; } p[0] += F[i][0]; p[1] += F[i][1]; });
+  }
+  const xs = Q.map((p) => p[0]), ys = Q.map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), sx = Math.max(...xs) - x0 || 1, sy = Math.max(...ys) - y0 || 1;
+  const P = Q.map((p) => ({ x: 120 + (p[0] - x0) / sx * (W0 - 240), y: 120 + (p[1] - y0) / sy * (H0 - 240) }));
+  for (let it = 0; it < 40; it++) for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const dx = P[b].x - P[a].x, dy = P[b].y - P[a].y, dd = Math.hypot(dx, dy) || .01; if (dd < 2 * R + 8) { const f = (2 * R + 8 - dd) / dd * .5; P[a].x -= dx * f / 2; P[a].y -= dy * f / 2; P[b].x += dx * f / 2; P[b].y += dy * f / 2; } }
+  return P;
 }
+const P = layout();
 const cand = edges.filter((e) => e[2] >= thr).sort((a, b) => b[2] - a[2]), deg = items.map(() => 0), E = cand.filter(([a, b]) => deg[a] < 3 && deg[b] < 3 && (deg[a]++, deg[b]++, true));
 const nb = items.map(() => new Set()); E.forEach(([a, b]) => { nb[a].add(b); nb[b].add(a); });
 const imgs = items.map(() => null);
@@ -25,11 +39,12 @@ const rad = (e) => DOT + (R * v.s - DOT) * e;
 function draw() {
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, h);
   const e = reveal();
+  if (e < .98) items.forEach((it, k) => { const [x, y] = S(P[k]), rr = 85 * v.s; if (x < -rr || x > w + rr || y < -rr || y > h + rr) return; const g = cx.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, `rgba(20,33,61,${.075 * (1 - e)})`); g.addColorStop(1, 'rgba(20,33,61,0)'); cx.fillStyle = g; cx.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); });
   cx.lineWidth = 1;
   E.forEach(([a, b], i) => {
     const [x1, y1] = S(P[a]), [x2, y2] = S(P[b]); if (Math.max(x1, x2) < -50 || Math.min(x1, x2) > w + 50 || Math.max(y1, y2) < -50 || Math.min(y1, y2) > h + 50) return;
     const on = hover >= 0 && (a === hover || b === hover), dim = !match(items[a]) || !match(items[b]);
-    cx.strokeStyle = `rgba(20,33,61,${on ? .75 : dim ? .05 : .2 - .08 * e})`; cx.lineWidth = on ? 1.4 : 1;
+    const same = items[a].cluster === items[b].cluster; cx.strokeStyle = `rgba(20,33,61,${on ? .75 : dim ? .05 : (same ? .3 : .14) - .08 * e})`; cx.lineWidth = on ? 1.4 : 1;
     cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
   });
   items.forEach((it, k) => {
@@ -37,7 +52,7 @@ function draw() {
     const m = match(it), hv = k === hover || (hover >= 0 && nb[hover].has(k)); cx.globalAlpha = m ? 1 : .15;
     if (e < .02 || !img(k) || !img(k).complete) {
       if (hv && e < .5) { cx.fillStyle = 'rgba(20,33,61,.12)'; cx.beginPath(); cx.arc(x, y, r + 7, 0, 7); cx.fill(); }
-      cx.fillStyle = NAVY; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill();
+      cx.fillStyle = DBG ? clusters[it.cluster].color : NAVY; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill();
       if (e > .6) { cx.save(); cx.beginPath(); cx.arc(x, y, r - 4, 0, 7); cx.clip(); cx.fillStyle = '#fff'; cx.font = '600 13px Georgia,serif'; cx.textAlign = 'center'; const ws = it.title.split(' '); let ln = [''], i = 0; ws.forEach((t) => { if ((ln[i] + ' ' + t).length > 16) { ln[++i] = t; } else ln[i] = (ln[i] + ' ' + t).trim(); }); ln.slice(0, 4).forEach((t, j) => cx.fillText(t, x, y + 5 + (j - (Math.min(ln.length, 4) - 1) / 2) * 17)); cx.restore(); }
     } else {
       const im = img(k); cx.save(); cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.clip(); cx.fillStyle = NAVY; cx.fill();
