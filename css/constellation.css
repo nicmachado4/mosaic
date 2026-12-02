@@ -12,3 +12,15 @@ body.cons{overflow:hidden;height:100vh;background:#fbfaf7}
 #dlg img{width:100%;border-radius:12px}
 
 @media(max-width:700px){.cons .top{flex-wrap:wrap;gap:6px 14px;padding:8px 14px}.cons .top h1{font-size:22px}.cons .top .search{margin:0;width:100%;order:3;height:36px;font-size:16px}.cons .top nav{font-size:13px;gap:12px}.hint{bottom:70px;width:max-content;max-width:80vw;text-align:center}.zoom{bottom:16px;right:14px}#dlg{padding:16px;max-height:85vh}}
+.cons .top{display:block;background:#fbfaf7;border-bottom:1px solid #e3e6ee;padding:8px 24px 6px}
+.cons .row1{display:flex;align-items:center;gap:24px}.cons .row2{display:flex;gap:8px;margin:6px 0 2px;align-items:center}
+.cons .row2 .search{margin:0;flex:1;max-width:420px;width:auto;order:0}
+.cons .top .btn{background:#fff;color:#14213d;border:1px solid #14213d;border-radius:17px;min-height:34px;padding:0 14px;font:inherit;font-size:13px;cursor:pointer}
+.cons .tgl{display:none;margin-left:auto}
+.cons .panel .pills{margin:4px 0}.cons .pill{border-color:#cfd5e2;color:#14213d;background:#fff}.cons .pill.on{background:#14213d;color:#fff}
+.hint{left:20px;transform:none;bottom:20px;max-width:calc(100% - 90px)}
+@media(max-width:700px){.cons .top{padding:8px 14px 6px}.cons .tgl{display:inline-block}.cons .row2 .search{max-width:none}.cons .panel{display:none;max-height:42vh;overflow:auto}.cons .panel.open{display:block}.hint{left:14px;bottom:16px;max-width:calc(100% - 80px)}.cons .row2 .search{height:36px;font-size:16px}}
+.cons .panel{display:flex;flex-wrap:wrap;column-gap:18px;align-items:center}.cons .panel .pills{margin:2px 0}
+.cons nav a{white-space:nowrap}.cons .top .sub{max-width:230px;line-height:16px}
+@media(max-width:700px){.cons .row1{gap:12px}.cons .top nav{gap:10px}.cons .panel.open{display:block}}
+@media(max-width:700px){.cons .panel{display:none}.cons .panel.open{display:flex;max-height:42vh;overflow:auto}}
